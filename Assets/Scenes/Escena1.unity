@@ -2577,10 +2577,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuOpcions
   bookPrefab: {fileID: 8721350628317211437, guid: af4cecf1b7b277a4cb28d2e4733ffda1, type: 3}
-  gnomePrefab: {fileID: 297434962040868083, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
-  keyModelPrefab: {fileID: 5350601815831056461, guid: 70a0adaa724080c46a381eaa6f3ff2e7, type: 3}
   headCamera: {fileID: 2049454204}
-  autoCloseDistance: 2
 --- !u!114 &258496682
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2592,9 +2589,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6d91ebde1c0649788a4c10a2c3bd439a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PrototypeLevelController
-  generatedLevelRoot: {fileID: 2096937490}
-  generatedLevelVersion: 8
+  m_EditorClassIdentifier: Assembly-CSharp::LevelController
+  firstLevelStart: {fileID: 3100000002}
+  movementSpeed: 2.8
+  rotationSpeed: 120
 --- !u!1 &269041338
 GameObject:
   m_ObjectHideFlags: 0
@@ -3948,10 +3946,6 @@ PrefabInstance:
     - target: {fileID: 297434962040868083, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
       propertyPath: m_Name
       value: Gnom del primer laberint
-      objectReference: {fileID: 0}
-    - target: {fileID: 766738862797123948, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
-      propertyPath: usesFirstMaze
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1111090761669678665, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
       propertyPath: m_LocalPosition.x
@@ -27167,7 +27161,39 @@ Transform:
   - {fileID: 161155582}
   - {fileID: 1131212815}
   - {fileID: 655848543}
+  - {fileID: 3100000002}
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3100000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3100000002}
+  m_Layer: 0
+  m_Name: First Level Start
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3100000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3100000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 29.25}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2096937490}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2105093418
 GameObject:

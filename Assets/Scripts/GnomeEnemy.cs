@@ -1,7 +1,8 @@
 
 using UnityEngine;
+using Unity.XR.CoreUtils;
 
-public sealed class PrototypeGnomeEnemy : MonoBehaviour
+public sealed class GnomeEnemy : MonoBehaviour
 {
     [Header("Movement")]
     [SerializeField, Min(0f)] private float moveSpeed = 1.5f;
@@ -15,35 +16,50 @@ public sealed class PrototypeGnomeEnemy : MonoBehaviour
     [SerializeField] private Transform playerCamera;
 
     [Header("Detection")]
-    [SerializeField] private float detectionRadius = 8f;
+    [SerializeField, Min(0f)] private float detectionRadius = 8f;
     [SerializeField, Range(0f, 90f)] private float lookAngle = 45f;
 
-    private bool playerDetected = false;
+    private void Start()
+    {
+        if (playerCamera == null)
+        {
+            Camera mainCamera = Camera.main;
+            if (mainCamera == null)
+            {
+                Debug.LogError("El gnom necessita una càmera amb l'etiqueta MainCamera.", this);
+                enabled = false;
+                return;
+            }
+
+            playerCamera = mainCamera.transform;
+        }
+
+        if (player == null)
+        {
+            XROrigin xrOrigin = playerCamera.GetComponentInParent<XROrigin>();
+            player = xrOrigin != null ? xrOrigin.transform : playerCamera.root;
+        }
+    }
 
     private void Update()
     {
         if (player == null || playerCamera == null)
-            return;
-
-        // Detectar el jugador
-        if (Vector3.Distance(transform.position, player.position)
-            <= detectionRadius)
-        {
-            playerDetected = true;
-        }
-
-        if (playerDetected)
-        {
-            // Només es mou si el jugador no el mira
-            if (!IsPlayerLooking())
-            {
-                MoveTowards(player.position);
-            }
-        }
-        else
         {
             Patrol();
+            return;
         }
+
+        Vector3 distanceToPlayer = player.position - transform.position;
+        distanceToPlayer.y = 0f;
+        if (distanceToPlayer.sqrMagnitude <= detectionRadius * detectionRadius)
+        {
+            if (!IsPlayerLooking())
+                MoveTowards(player.position);
+
+            return;
+        }
+
+        Patrol();
     }
 
     private void Patrol()
@@ -52,6 +68,11 @@ public sealed class PrototypeGnomeEnemy : MonoBehaviour
             return;
 
         Transform target = patrolPoints[currentPoint];
+        if (target == null)
+        {
+            currentPoint = (currentPoint + 1) % patrolPoints.Length;
+            return;
+        }
 
         MoveTowards(target.position);
 

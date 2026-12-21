@@ -70,9 +70,6 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 26ee152d72409e347848a71313b67bb8, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 766738862797123948}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 26ee152d72409e347848a71313b67bb8, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 7411254930632875712}
   m_SourcePrefab: {fileID: 100100000, guid: 26ee152d72409e347848a71313b67bb8, type: 3}
 --- !u!1 &297434962040868083 stripped
@@ -80,19 +77,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 26ee152d72409e347848a71313b67bb8, type: 3}
   m_PrefabInstance: {fileID: 640032677654131106}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &766738862797123948
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 297434962040868083}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e86551faaef79174b9fb84cea8d3d845, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PrototypeGnomeMarker
-  usesFirstMaze: 0
 --- !u!114 &7411254930632875712
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -104,5 +88,5 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d2e743bbb6494faea9f3c9b0a45f7e13, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PrototypeGnomeEnemy
+  m_EditorClassIdentifier: Assembly-CSharp::GnomeEnemy
   moveSpeed: 1.05
