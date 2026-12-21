@@ -1,102 +1,157 @@
 
 using UnityEngine;
-using Unity.XR.CoreUtils;
 
 public sealed class GnomeEnemy : MonoBehaviour
 {
-    [Header("Movement")]
-    [SerializeField, Min(0f)] private float moveSpeed = 1.5f;
+    private const float RespawnGraceDuration = 3f;
 
-    [Header("Patrol")]
-    [SerializeField] private Transform[] patrolPoints;
-    private int currentPoint = 0;
+    [Header("Movement")]
+    [SerializeField, Min(0f)] private float moveSpeed = 2.5f;
 
     [Header("Player")]
-    [SerializeField] private Transform player;
     [SerializeField] private Transform playerCamera;
 
     [Header("Detection")]
     [SerializeField, Min(0f)] private float detectionRadius = 8f;
+    [SerializeField, Min(0.1f)] private float touchRadius = 0.8f;
     [SerializeField, Range(0f, 90f)] private float lookAngle = 45f;
+
+    private LevelController levelController;
+    private Transform playerRoot;
+    private CharacterController playerCharacterController;
+    private bool isFollowingPlayer;
+    private bool ignoreTouchUntilSeparated;
+    private bool isCatchingPlayer;
+    private Vector3 initialPosition;
+    private Quaternion initialRotation;
+    private float ignorePlayerUntil;
+
+    private void Awake()
+    {
+        initialPosition = transform.position;
+        initialRotation = transform.rotation;
+    }
 
     private void Start()
     {
+        levelController = FindFirstObjectByType<LevelController>();
+        if (levelController == null)
+        {
+            Debug.LogError("No s'ha trobat el LevelController de l'escena.", this);
+            enabled = false;
+            return;
+        }
+
         if (playerCamera == null)
         {
             Camera mainCamera = Camera.main;
-            if (mainCamera == null)
-            {
-                Debug.LogError("El gnom necessita una càmera amb l'etiqueta MainCamera.", this);
-                enabled = false;
-                return;
-            }
-
-            playerCamera = mainCamera.transform;
+            if (mainCamera != null)
+                playerCamera = mainCamera.transform;
         }
+    }
 
-        if (player == null)
-        {
-            XROrigin xrOrigin = playerCamera.GetComponentInParent<XROrigin>();
-            player = xrOrigin != null ? xrOrigin.transform : playerCamera.root;
-        }
+    public void Configure(Transform playerRoot, Camera playerCamera, LevelController controller)
+    {
+        this.playerRoot = playerRoot;
+        playerCharacterController = playerRoot != null
+            ? playerRoot.GetComponentInChildren<CharacterController>(true)
+            : null;
+        this.playerCamera = playerCamera != null ? playerCamera.transform : null;
+        levelController = controller;
     }
 
     private void Update()
     {
-        if (player == null || playerCamera == null)
-        {
-            Patrol();
+        if (Time.unscaledTime < ignorePlayerUntil || isCatchingPlayer ||
+            levelController == null || !levelController.IsLevelActive ||
+            playerCamera == null || Time.timeScale == 0f)
             return;
-        }
 
-        Vector3 distanceToPlayer = player.position - transform.position;
+        Vector3 playerPosition = playerCamera.position;
+        Vector3 distanceToPlayer = playerPosition - transform.position;
         distanceToPlayer.y = 0f;
-        if (distanceToPlayer.sqrMagnitude <= detectionRadius * detectionRadius)
-        {
-            if (!IsPlayerLooking())
-                MoveTowards(player.position);
+        float distanceSquared = distanceToPlayer.sqrMagnitude;
 
+        if (ignoreTouchUntilSeparated)
+        {
+            if (HasTouchedPlayer())
+                return;
+
+            ignoreTouchUntilSeparated = false;
+        }
+
+        if (!isFollowingPlayer)
+        {
+            if (distanceSquared > detectionRadius * detectionRadius)
+                return;
+
+            isFollowingPlayer = true;
+            Debug.Log($"Jugador detectat per {name}.", this);
+        }
+
+        if (HasTouchedPlayer())
+        {
+            isCatchingPlayer = true;
+            PlaceInFrontOfCamera();
+            Debug.Log($"{name} ha tocat el jugador.", this);
+            levelController.RespawnPlayer();
             return;
         }
 
-        Patrol();
+        if (IsPlayerLookingAtGnome())
+            return;
+
+        FollowPlayer(playerPosition);
     }
 
-    private void Patrol()
+    public void ResetDetection()
     {
-        if (patrolPoints == null || patrolPoints.Length == 0)
-            return;
-
-        Transform target = patrolPoints[currentPoint];
-        if (target == null)
-        {
-            currentPoint = (currentPoint + 1) % patrolPoints.Length;
-            return;
-        }
-
-        MoveTowards(target.position);
-
-        Vector3 distance = target.position - transform.position;
-        distance.y = 0f;
-
-        // Passar al següent punt
-        if (distance.sqrMagnitude <= 0.04f)
-        {
-            currentPoint = (currentPoint + 1) % patrolPoints.Length;
-        }
+        transform.SetPositionAndRotation(initialPosition, initialRotation);
+        isFollowingPlayer = false;
+        ignoreTouchUntilSeparated = true;
+        isCatchingPlayer = false;
+        ignorePlayerUntil = Time.unscaledTime + RespawnGraceDuration;
     }
 
-    private bool IsPlayerLooking()
+    private bool HasTouchedPlayer()
     {
-        Vector3 directionToGnome =
-            transform.position - playerCamera.position;
+        Vector3 closestPoint = playerCharacterController != null &&
+                               playerCharacterController.enabled
+            ? playerCharacterController.ClosestPoint(transform.position)
+            : playerRoot != null ? playerRoot.position : playerCamera.position;
+        Vector3 separation = transform.position - closestPoint;
+        separation.y = 0f;
+        return separation.sqrMagnitude <= touchRadius * touchRadius;
+    }
 
-        float angle = Vector3.Angle(
-            playerCamera.forward,
-            directionToGnome
-        );
+    private void PlaceInFrontOfCamera()
+    {
+        Vector3 forward = Vector3.ProjectOnPlane(playerCamera.forward, Vector3.up);
+        if (forward.sqrMagnitude < 0.001f)
+            forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+        if (forward.sqrMagnitude < 0.001f)
+            forward = Vector3.forward;
+        forward.Normalize();
 
-        return angle <= lookAngle;
+        Vector3 position = playerCamera.position + forward * 1.25f;
+        position.y = playerCamera.position.y - 0.5f;
+        transform.SetPositionAndRotation(
+            position, Quaternion.LookRotation(-forward, Vector3.up));
+    }
+
+    private void FollowPlayer(Vector3 playerPosition)
+    {
+        playerPosition.y = transform.position.y;
+        MoveTowards(playerPosition);
+    }
+
+    private bool IsPlayerLookingAtGnome()
+    {
+        Vector3 directionToGnome = transform.position - playerCamera.position;
+        if (directionToGnome.sqrMagnitude < 0.001f)
+            return true;
+
+        return Vector3.Angle(playerCamera.forward, directionToGnome) <= lookAngle;
     }
 
     public void MoveTowards(Vector3 destination)
@@ -123,5 +178,7 @@ public sealed class GnomeEnemy : MonoBehaviour
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, detectionRadius);
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(transform.position, touchRadius);
     }
 }

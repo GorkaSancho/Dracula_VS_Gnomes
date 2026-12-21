@@ -89,4 +89,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d2e743bbb6494faea9f3c9b0a45f7e13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GnomeEnemy
-  moveSpeed: 1.05
+  moveSpeed: 2.5

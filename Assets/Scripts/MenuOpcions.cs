@@ -87,7 +87,13 @@ public sealed class MenuOpcions : MonoBehaviour
     private void PlacePlayerInFrontOfSign()
     {
         XROrigin xrOrigin = headCamera.GetComponentInParent<XROrigin>();
-        Transform playerRoot = xrOrigin != null ? xrOrigin.transform : headCamera.transform.root;
+        if (xrOrigin == null)
+        {
+            Debug.LogError("La càmera del jugador no forma part d'un XROrigin.", this);
+            return;
+        }
+
+        Transform playerRoot = xrOrigin.transform;
 
         Vector3 signFacing = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
         if (signFacing.sqrMagnitude < 0.001f)
