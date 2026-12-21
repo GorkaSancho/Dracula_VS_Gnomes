@@ -2,21 +2,15 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
-using Unity.XR.CoreUtils;
 using UnityEngine.UI;
-using UnityEngine.XR.Interaction.Toolkit;
-using UnityEngine.XR.Interaction.Toolkit.UI;
 
 public class MenuOpcions : MonoBehaviour
 {
     [SerializeField] private GameObject bookPrefab;
-    [SerializeField] private GameObject gnomePrefab;
-    [SerializeField] private GameObject keyModelPrefab;
     [SerializeField] private Camera headCamera;
     [SerializeField, Min(0.1f)] private float autoCloseDistance = 2f;
 
     private InputAction openBookAction;
-    private InputAction startGameAction;
     private GameObject bookInstance;
     private Vector3 playerPositionWhenOpened;
     private Transform buttonsRoot;
@@ -41,21 +35,6 @@ public class MenuOpcions : MonoBehaviour
         openBookAction.AddBinding("<XRController>{RightHand}/primaryButton");
         openBookAction.performed += ToggleBook;
         openBookAction.Enable();
-
-        startGameAction = new InputAction("StartGame", InputActionType.Button);
-        startGameAction.AddBinding("<Keyboard>/enter");
-        startGameAction.AddBinding("<Keyboard>/space");
-        startGameAction.Enable();
-    }
-
-    private void Start()
-    {
-        if (FindFirstObjectByType<XRInteractionManager>() == null)
-            new GameObject("XR Interaction Manager").AddComponent<XRInteractionManager>();
-
-        PlacePlayerAtSign();
-        EnsureTrackedDeviceRaycasters();
-        StyleSignButtons();
     }
 
     private void OnDisable()
@@ -68,24 +47,11 @@ public class MenuOpcions : MonoBehaviour
             openBookAction = null;
         }
 
-        if (startGameAction != null)
-        {
-            startGameAction.Disable();
-            startGameAction.Dispose();
-            startGameAction = null;
-        }
-
         CloseBook();
     }
 
     private void Update()
     {
-        if (startGameAction != null && startGameAction.WasPressedThisFrame())
-        {
-            jugar();
-            return;
-        }
-
         if (bookInstance == null)
             return;
 
@@ -223,7 +189,7 @@ public class MenuOpcions : MonoBehaviour
     private void ShowMainPage()
     {
         pageTitle.text = "MENÚ";
-        pageDescription.text = "Dracula vs Gnomes\nNivell de prova: la mansió dels gnoms";
+        pageDescription.text = "Dracula vs Gnomes";
         ClearButtons();
         AddButton("CONTINUAR", 40f, CloseBook);
         AddButton("AJUSTOS", -28f, ShowSettingsPage);
@@ -244,7 +210,7 @@ public class MenuOpcions : MonoBehaviour
     private void ShowControlsPage()
     {
         pageTitle.text = "CONTROLS";
-        pageDescription.text = "Enter/Espai: començar\nWASD o stick esquerre: caminar\nGira el cap per mirar i orientar-te\nAgafa els objectes amb les mans\nMira els gnoms per aturar-los.";
+        pageDescription.text = "ESC o X/A: obrir o tancar el llibre\nApunta als botons del llibre i prem el gallet.";
         ClearButtons();
         AddButton("ENRERE", -155f, ShowMainPage);
     }
@@ -311,94 +277,21 @@ public class MenuOpcions : MonoBehaviour
 
     public void jugar()
     {
-        if (headCamera == null)
-            headCamera = Camera.main;
+        Debug.Log("JUGAR!!!");
 
-        if (headCamera == null)
-        {
-            Debug.LogError("No s'ha trobat la càmera del jugador per començar el nivell.", this);
-            return;
-        }
-
-        CloseBook();
-        PrototypeLevelController level = GetComponent<PrototypeLevelController>();
-        if (level == null)
-            level = gameObject.AddComponent<PrototypeLevelController>();
-        level.Begin(headCamera, gnomePrefab, keyModelPrefab);
+        // aqui ja ficarem la resta de coses necessaries
     }
 
     public void nivells()
     {
-        jugar();
+        Debug.Log("NIVELLS!");
+
+        // ficarem elq calgui
     }
 
     public void exit()
     {
         Debug.Log("SORTIM DEL JOC!"); // ho poso per ara pq l'editor no tanca el joc
         Application.Quit();
-    }
-
-    private void PlacePlayerAtSign()
-    {
-        XROrigin xrOrigin = headCamera.GetComponentInParent<XROrigin>();
-        Transform playerRoot = xrOrigin != null
-            ? (xrOrigin.Origin != null ? xrOrigin.Origin.transform : xrOrigin.transform)
-            : headCamera.transform.root;
-        Vector3 signFacing = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
-        Vector3 playerPosition = transform.position + signFacing * 2.2f;
-        playerPosition.y = playerRoot.position.y;
-        playerRoot.position = playerPosition;
-        playerRoot.rotation = Quaternion.LookRotation(-signFacing, Vector3.up);
-    }
-
-    private static void StyleSignButtons()
-    {
-        Button[] buttons = FindObjectsOfType<Button>(true);
-        foreach (Button button in buttons)
-        {
-            TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>(true);
-            if (label == null)
-                continue;
-
-            string text = label.text.Trim();
-            if (text != "JUGAR" && text != "NIVELLS" && text != "SORTIR")
-                continue;
-
-            Image[] images = button.GetComponentsInChildren<Image>(true);
-            foreach (Image image in images)
-            {
-                image.color = Color.clear;
-                image.raycastTarget = image == button.targetGraphic;
-            }
-
-            button.transition = Selectable.Transition.None;
-            ColorBlock colors = button.colors;
-            colors.normalColor = Color.clear;
-            colors.highlightedColor = Color.clear;
-            colors.pressedColor = Color.clear;
-            colors.selectedColor = Color.clear;
-            colors.disabledColor = Color.clear;
-            button.colors = colors;
-
-            label.color = new Color(0.06f, 0.035f, 0.02f, 1f);
-            label.fontStyle = FontStyles.Bold;
-            label.fontSize = Mathf.Max(label.fontSize, 120f);
-            label.characterSpacing = 2f;
-        }
-    }
-
-    private static void EnsureTrackedDeviceRaycasters()
-    {
-        Canvas[] canvases = FindObjectsByType<Canvas>(
-            FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-        foreach (Canvas canvas in canvases)
-        {
-            if (canvas.renderMode != RenderMode.WorldSpace ||
-                canvas.GetComponentInChildren<Button>(true) == null ||
-                canvas.GetComponent<TrackedDeviceGraphicRaycaster>() != null)
-                continue;
-
-            canvas.gameObject.AddComponent<TrackedDeviceGraphicRaycaster>();
-        }
     }
 }
