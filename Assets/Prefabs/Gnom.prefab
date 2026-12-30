@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 7875679481913034595}
   - component: {fileID: 1789631845161551042}
   - component: {fileID: 7211348401961886100}
+  - component: {fileID: -4017639091310945930}
   m_Layer: 6
   m_Name: Gnom
   m_TagString: Untagged
@@ -79,6 +80,32 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &-4017639091310945930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9012596077869107342}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13d374a0c5cb2164c8f5aa2eee8a9b46, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IAGnom
+  agent: {fileID: 7211348401961886100}
+  playerCamera: {fileID: 0}
+  xrOrigin: {fileID: 0}
+  playerCC: {fileID: 0}
+  respawnPoint: {fileID: 0}
+  obstacleMask:
+    serializedVersion: 2
+    m_Bits: 1
+  patrolSpeed: 1.6
+  chaseSpeed: 2.8
+  patrolRadius: 10
+  detectionRadius: 10
+  catchDistance: 0.95
+  loseSightTime: 4
 --- !u!1001 &2421049244270526451
 PrefabInstance:
   m_ObjectHideFlags: 0

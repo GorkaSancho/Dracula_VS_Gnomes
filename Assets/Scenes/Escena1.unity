@@ -6195,6 +6195,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 219686884}
     m_Modifications:
+    - target: {fileID: -4017639091310945930, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
+      propertyPath: playerCC
+      value: 
+      objectReference: {fileID: 1867131047}
+    - target: {fileID: -4017639091310945930, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
+      propertyPath: xrOrigin
+      value: 
+      objectReference: {fileID: 1867131048}
+    - target: {fileID: -4017639091310945930, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
+      propertyPath: playerCamera
+      value: 
+      objectReference: {fileID: 2049454204}
+    - target: {fileID: -4017639091310945930, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
+      propertyPath: respawnPoint
+      value: 
+      objectReference: {fileID: 1657217509}
     - target: {fileID: 7875679481913034595, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
       propertyPath: m_LocalPosition.x
       value: -9
@@ -16198,6 +16214,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 219686884}
     m_Modifications:
+    - target: {fileID: -4017639091310945930, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
+      propertyPath: playerCC
+      value: 
+      objectReference: {fileID: 1867131047}
+    - target: {fileID: -4017639091310945930, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
+      propertyPath: xrOrigin
+      value: 
+      objectReference: {fileID: 1867131048}
+    - target: {fileID: -4017639091310945930, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
+      propertyPath: playerCamera
+      value: 
+      objectReference: {fileID: 2049454204}
+    - target: {fileID: -4017639091310945930, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
+      propertyPath: respawnPoint
+      value: 
+      objectReference: {fileID: 1657217509}
     - target: {fileID: 7875679481913034595, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
       propertyPath: m_LocalPosition.x
       value: 9
@@ -18513,6 +18545,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 219686884}
     m_Modifications:
+    - target: {fileID: -4017639091310945930, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
+      propertyPath: playerCC
+      value: 
+      objectReference: {fileID: 1867131047}
+    - target: {fileID: -4017639091310945930, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
+      propertyPath: xrOrigin
+      value: 
+      objectReference: {fileID: 1867131048}
+    - target: {fileID: -4017639091310945930, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
+      propertyPath: playerCamera
+      value: 
+      objectReference: {fileID: 2049454204}
+    - target: {fileID: -4017639091310945930, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
+      propertyPath: respawnPoint
+      value: 
+      objectReference: {fileID: 1657217509}
     - target: {fileID: 7875679481913034595, guid: fda39d072f0dcf84daf7b391ca3bd646, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -20975,6 +21023,22 @@ PrefabInstance:
       addedObject: {fileID: 1426463034}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
+--- !u!143 &1867131047 stripped
+CharacterController:
+  m_CorrespondingSourceObject: {fileID: 6873022368256633593, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
+  m_PrefabInstance: {fileID: 1867131046}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1867131048 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1820897918385990095, guid: d6878e1999eb4b44a9f5a263af86c185, type: 3}
+  m_PrefabInstance: {fileID: 1867131046}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0cb9aa70a22847b5925ee5f067c10a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1883575740
 GameObject:
   m_ObjectHideFlags: 0
